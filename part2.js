@@ -6,70 +6,70 @@ const TRACKS = [
     bass:,
     slides:,
     melody:,
-    hats: [1,1,1,1, 1,1,2,1, 1,1,1,1, 1,2,2,1]
+    hats:   [1,1,1,1, 1,1,2,1, 1,1,1,1, 1,2,2,1]
   },
   {
     name: "2. Memphis Ghost 808 (29 Гц)", bpm: 140, peakFreq: 29, synthType: "bell",
     bass:,
     slides:,
     melody:,
-    hats: [1,0,1,1, 1,1,1,0, 1,0,1,2, 1,1,1,1]
+    hats:   [1,0,1,1, 1,1,1,0, 1,0,1,2, 1,1,1,1]
   },
   {
     name: "3. Low Bass Wind (26 Гц — Жесть)", bpm: 124, peakFreq: 26, synthType: "pad",
     bass:,
     slides:,
     melody:,
-    hats: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,1,1,0]
+    hats:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,1,1,0]
   },
   {
     name: "4. Street Trap Bounce (38 Гц)", bpm: 146, peakFreq: 38, synthType: "pluck",
     bass:,
     slides:,
     melody:,
-    hats: [1,1,2,1, 1,1,1,2, 1,1,2,1, 2,2,1,1]
+    hats:   [1,1,2,1, 1,1,1,2, 1,1,2,1, 2,2,1,1]
   },
   {
     name: "5. Drift King Cowbell (35 Гц)", bpm: 138, peakFreq: 35, synthType: "cowbell",
     bass:,
     slides:,
     melody:,
-    hats: [1,1,1,1, 2,1,1,1, 1,1,1,1, 1,2,2,2]
+    hats:   [1,1,1,1, 2,1,1,1, 1,1,1,1, 1,2,2,2]
   },
   {
     name: "6. Deep Sub Destroyer (28 Гц)", bpm: 128, peakFreq: 28, synthType: "bell",
     bass:,
     slides:,
     melody:,
-    hats: [1,0,1,1, 1,0,1,1, 1,0,1,1, 1,2,1,0]
+    hats:   [1,0,1,1, 1,0,1,1, 1,0,1,1, 1,2,1,0]
   },
   {
     name: "7. Dark Drill Glides (36 Гц)", bpm: 142, peakFreq: 36, synthType: "pluck",
     bass:,
     slides:,
     melody:,
-    hats: [1,0,1,1, 0,1,1,0, 1,0,1,2, 0,1,2,1]
+    hats:   [1,0,1,1, 0,1,1,0, 1,0,1,2, 0,1,2,1]
   },
   {
     name: "8. Slowed & Reverb 808 (30 Гц)", bpm: 112, peakFreq: 30, synthType: "pad",
     bass:,
     slides:,
     melody:,
-    hats: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,2,0]
+    hats:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,2,0]
   },
   {
     name: "9. Club Punch Bass (44 Гц)", bpm: 135, peakFreq: 44, synthType: "cowbell",
     bass:,
     slides:,
     melody:,
-    hats: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,2,1,2]
+    hats:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,2,1,2]
   },
   {
     name: "10. Sine Sweep 25->50 Гц (Замер)", bpm: 120, peakFreq: 35, synthType: "none",
     bass:,
     slides:,
     melody:,
-    hats: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
+    hats:   [0,0,0,0,  0,0,0,0,  0,0,0,0,  0,0,0,0]
   }
 ];
 
@@ -96,7 +96,6 @@ function initAudio() {
   AUDIO.masterGain = AUDIO.ctx.createGain();
   AUDIO.masterGain.gain.value = 0.7;
 
-  // Сабсоник и LPF фильтры для сабвуфера
   AUDIO.subFilter = AUDIO.ctx.createBiquadFilter();
   AUDIO.subFilter.type = "highpass";
   AUDIO.subFilter.frequency.value = STATE.subsonic;
@@ -105,7 +104,6 @@ function initAudio() {
   AUDIO.lpfFilter.type = "lowpass";
   AUDIO.lpfFilter.frequency.value = STATE.lpf;
 
-  // Сатуратор для имитации клиппа (квадратный сигнал)
   AUDIO.shaper = AUDIO.ctx.createWaveShaper();
   AUDIO.shaper.curve = makeDistortionCurve(0);
 
@@ -114,13 +112,11 @@ function initAudio() {
   AUDIO.shaper.connect(AUDIO.masterGain);
   AUDIO.masterGain.connect(AUDIO.ctx.destination);
 
-  // Буфер белого шума (для хэтов, снэйров и дребезга)
   const bufSize = AUDIO.ctx.sampleRate * 1.5;
   AUDIO.noiseBuffer = AUDIO.ctx.createBuffer(1, bufSize, AUDIO.ctx.sampleRate);
   const data = AUDIO.noiseBuffer.getChannelData(0);
   for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
 
-  // Генератор свиста ремня
   AUDIO.beltOsc = AUDIO.ctx.createOscillator();
   AUDIO.beltOsc.type = "sawtooth";
   AUDIO.beltOsc.frequency.value = 2400;
@@ -149,10 +145,8 @@ function updateAudioParams() {
   const volNorm = STATE.isPlaying ? (STATE.vol / 62) : 0;
   AUDIO.masterGain.gain.setTargetAtTime(volNorm * 0.85, AUDIO.ctx.currentTime, 0.05);
 
-  // Искажения при клиппе
   AUDIO.shaper.curve = makeDistortionCurve(STATE.isClipping ? 1.5 : 0.15);
 
-  // Свист ремня генератора
   if (STATE.beltSqueal && STATE.isPlaying) {
     AUDIO.beltOsc.frequency.setTargetAtTime(2200 + Math.random() * 600, AUDIO.ctx.currentTime, 0.04);
     AUDIO.beltGain.gain.setTargetAtTime(0.06, AUDIO.ctx.currentTime, 0.05);
@@ -163,13 +157,12 @@ function updateAudioParams() {
 
 function scheduleStep(time, stepIdx) {
   const tr = TRACKS[STATE.trackIdx];
-  const stepDur = (60 / tr.bpm) / 4; // 16-е доли
+  const stepDur = (60 / tr.bpm) / 4;
   const bassFreq = tr.bass[stepIdx];
   const isSlide = tr.slides[stepIdx];
   const melFreq = tr.melody[stepIdx];
   const hatType = tr.hats[stepIdx];
 
-  // 1. 808 БАС + КИК
   if (bassFreq > 0) {
     AUDIO.currentFreq = bassFreq;
     AUDIO.currentBassLevel = 1.0;
@@ -178,11 +171,9 @@ function scheduleStep(time, stepIdx) {
     const gain = AUDIO.ctx.createGain();
     osc.type = "sine";
 
-    // Панч кика в начале ноты
     osc.frequency.setValueAtTime(bassFreq * 2.2, time);
     osc.frequency.exponentialRampToValueAtTime(bassFreq, time + 0.045);
 
-    // Глайд (слайд) к следующей ноте если задан
     if (isSlide) {
       const nextFreq = tr.bass[(stepIdx + 1) % 16] || bassFreq * 1.25;
       osc.frequency.setValueAtTime(bassFreq, time + stepDur * 0.4);
@@ -199,12 +190,10 @@ function scheduleStep(time, stepIdx) {
     osc.start(time);
     osc.stop(time + stepDur * 1.4);
 
-    // Дребезг нешумленного металла салона (если шумка слабая)
     if (getDead().lvl < 2 && STATE.vol > 20) {
       playRattle(time, stepDur, getDead().lvl === 0 ? 0.14 : 0.04);
     }
 
-    // Жесткий стук катушки о керн при превышении Xmax
     if (STATE.bottomingOut) {
       playCoilKnock(time);
     }
@@ -212,17 +201,14 @@ function scheduleStep(time, stepIdx) {
     AUDIO.currentBassLevel *= 0.65;
   }
 
-  // 2. МЕЛОДИЯ (Фонк ковбелл / Белл / Пэды)
   if (melFreq > 0 && tr.synthType !== "none") {
     playSynth(time, melFreq, stepDur, tr.synthType);
   }
 
-  // 3. СНЭЙР (на 4 и 12 шаге)
   if ((stepIdx === 4 || stepIdx === 12) && tr.synthType !== "none") {
     playSnare(time);
   }
 
-  // 4. ХЭТЫ (включая трэп-перебивки при hatType === 2)
   if (hatType > 0) {
     playHat(time, 0.05);
     if (hatType === 2) {
@@ -276,37 +262,41 @@ function playSnare(time) {
 
   src.connect(filt);
   filt.connect(gain);
-gain.connect(AUDIO.masterGain);
-src.start(time);
-src.stop(time + 0.15);
+  gain.connect(AUDIO.masterGain);
+  src.start(time);
+  src.stop(time + 0.15);
 }
+
 function playHat(time, len) {
-const src = AUDIO.ctx.createBufferSource();
-src.buffer = AUDIO.noiseBuffer;
-const filt = AUDIO.ctx.createBiquadFilter();
-filt.type = "highpass";
-filt.frequency.value = 6500;
-const gain = AUDIO.ctx.createGain();
-gain.gain.setValueAtTime(0.09, time);
-gain.gain.exponentialRampToValueAtTime(0.001, time + len);
-src.connect(filt);
-filt.connect(gain);
-gain.connect(AUDIO.masterGain);
-src.start(time);
-src.stop(time + len + 0.01);
+  const src = AUDIO.ctx.createBufferSource();
+  src.buffer = AUDIO.noiseBuffer;
+  const filt = AUDIO.ctx.createBiquadFilter();
+  filt.type = "highpass";
+  filt.frequency.value = 6500;
+  const gain = AUDIO.ctx.createGain();
+  gain.gain.setValueAtTime(0.09, time);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + len);
+
+  src.connect(filt);
+  filt.connect(gain);
+  gain.connect(AUDIO.masterGain);
+  src.start(time);
+  src.stop(time + len + 0.01);
 }
+
 function playRattle(time, dur, level) {
-const src = AUDIO.ctx.createBufferSource();
-src.buffer = AUDIO.noiseBuffer;
-const filt = AUDIO.ctx.createBiquadFilter();
-filt.type = "bandpass";
-filt.frequency.value = 260 + Math.random() * 140;
-filt.Q.value = 5;
-const gain = AUDIO.ctx.createGain();
-gain.gain.setValueAtTime(level, time);
-gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.8);
-src.connect(filt);
-filt.connect(gain);
+  const src = AUDIO.ctx.createBufferSource();
+  src.buffer = AUDIO.noiseBuffer;
+  const filt = AUDIO.ctx.createBiquadFilter();
+  filt.type = "bandpass";
+  filt.frequency.value = 260 + Math.random() * 140;
+  filt.Q.value = 5;
+  const gain = AUDIO.ctx.createGain();
+  gain.gain.setValueAtTime(level, time);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.8);
+
+  src.connect(filt);
+  filt.connect(gain);
 gain.connect(AUDIO.ctx.destination);
 src.start(time);
 src.stop(time + dur * 0.85);

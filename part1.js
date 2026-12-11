@@ -1,3 +1,7 @@
+window.onerror = function(msg, url, line) {
+  alert("Ошибка: " + msg + " (строка " + line + ")");
+};
+
 const DB = {
   up: [
     { id: "s", n: "Сабвуфер", l: [
@@ -69,7 +73,7 @@ function startA() {
   if (cmp3 && mp3) { mp3.volume = Math.min(1, gn); mp3.play().catch(() => {}); return; }
   sg = ac.createGain(); sg.gain.value = gn / 2.2; sg.connect(fSub);
   if (tr === "808") {
-    const sq =;
+    const sq = new Array(36, 32, 40, 30);
     let i = 0;
     const k = () => {
       if (!bat) return;

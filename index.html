@@ -1,131 +1,174 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BASS BATTLE</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
-body{background:#090a0f;color:#fff;font-family:-apple-system,sans-serif;height:100dvh;overflow:hidden}
-#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto}
-.top{display:flex;justify-content:space-between;padding:8px 10px;background:#121520;border-bottom:1px solid #222}
-.pill{background:#1b2030;padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700}
-#scene-wrap{position:relative;height:33vh;background:#06070a}
-canvas{width:100%;height:100%;display:block}
-.hud{position:absolute;top:8px;left:8px;background:rgba(15,18,28,.85);padding:7px 10px;border-radius:10px;border:1px solid #2a3045}
-.db{font-size:26px;font-weight:900;color:#ff2a5f}
-.sub{font-size:11px;display:flex;gap:7px;margin-top:2px;font-weight:700}
-.rival{position:absolute;top:8px;right:8px;background:rgba(15,18,28,.85);padding:7px 9px;border-radius:10px;font-size:11px;text-align:right;border:1px solid #2a3045}
-.rnav{display:flex;justify-content:flex-end;gap:4px;margin-top:4px}
-.rnav button{padding:2px 8px;font-size:11px;background:#262d42;border-radius:5px}
-.panels{flex:1;padding:8px 10px;display:flex;flex-direction:column;overflow:hidden}
-.panel{display:none;flex-direction:column;height:100%;gap:7px}
-.panel.active{display:flex}
-.row{display:flex;gap:6px;align-items:center}
-select{flex:1;background:#181c2a;color:#fff;border:1px solid #333;padding:7px;border-radius:8px;font-size:12px}
-.mp3{background:#2563eb;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700}
-.door{background:#1e293b;border:1px solid #334155;padding:7px 9px;border-radius:8px;font-size:11px;font-weight:700}
-.door.open{background:#0284c7;border-color:#38bdf8}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.box{background:#131622;padding:7px;border-radius:10px;border:1px solid #222}
-.box label{display:block;font-size:11px;color:#aaa;margin-bottom:3px}
-input[type=range]{width:100%;accent-color:#ff2a5f}
-.btns{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:auto}
-button{border:none;border-radius:12px;padding:11px;color:#fff;font-weight:800;font-size:14px}
-.gas{background:#d97706}.go{background:#e11d48}.go:disabled{opacity:.5}
-.list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
-.card{background:#141824;padding:9px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid #222}
-.card h4{font-size:13px}.card p{font-size:11px;color:#999}
-.buy{background:#22c55e;color:#000;padding:7px 11px;border-radius:8px;font-size:12px}
-.buy:disabled{background:#334155;color:#888}
-.colors{display:flex;gap:6px;margin-bottom:4px}
-.cdot{width:26px;height:26px;border-radius:50%;border:2px solid #fff}
-.book{background:#141824;padding:10px;border-radius:10px;border-left:3px solid #38bdf8}
-.book h4{font-size:13px;color:#38bdf8;margin-bottom:4px}.book p{font-size:12px;color:#ccc;line-height:1.35}
-nav{display:grid;grid-template-columns:repeat(3,1fr);background:#10131c;border-top:1px solid #222}
-nav button{background:none;color:#64748b;border-radius:0;padding:11px}
-nav button.active{color:#ff2a5f;background:rgba(255,42,95,.1)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:20px;z-index:99}
-.mcard{background:#161a26;padding:20px;border-radius:16px;text-align:center;width:100%;max-width:320px}
-.hidden{display:none!important}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bass Battle: Real SPL</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      background: #0a0a0c;
+      color: #f0f0f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    #top-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #18181f 0%, #0f0f14 100%);
+      border-bottom: 1px solid #2a2a35;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 10;
+    }
+    .hud-box { display: flex; flex-direction: column; align-items: center; }
+    .hud-label { font-size: 10px; color: #888899; text-transform: uppercase; }
+    #volt-val { color: #38bdf8; }
+    #spl-val { color: #f43f5e; font-size: 15px; }
+    #temp-val { color: #fbbf24; }
+    #cash-val { color: #4ade80; }
+
+    #canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #050507;
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    #alert-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(220, 38, 38, 0.9);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 0 15px rgba(220, 38, 38, 0.6);
+    }
+
+    #controls {
+      background: #121217;
+      border-top: 1px solid #272732;
+      padding: 10px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+    .tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      flex: 1;
+      padding: 7px;
+      background: #1e1e26;
+      border: 1px solid #2e2e3a;
+      color: #aaa;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .tab-btn.active { background: #e11d48; color: #fff; border-color: #fb7185; }
+    .panel { display: none; flex-direction: column; gap: 8px; max-height: 175px; overflow-y: auto; }
+    .panel.active { display: flex; }
+
+    .slider-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .slider-row input[type=range] { flex: 1; accent-color: #e11d48; }
+    .btn-row { display: flex; gap: 6px; }
+    button.action-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 12px;
+      background: #272732;
+      color: #fff;
+    }
+    button.action-btn.primary { background: #e11d48; }
+    button.action-btn.repair { background: #0284c7; }
+    select {
+      width: 100%;
+      padding: 8px;
+      background: #1c1c24;
+      color: #fff;
+      border: 1px solid #333342;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-  <div class="top">
-    <div class="pill" style="color:#4ade80">💰 <span id="u-mon">1500</span> ₽</div>
-    <div class="pill" style="color:#60a5fa" id="u-lig">Двор</div>
-    <div class="pill" style="color:#f43f5e">🔊 <span id="u-rec">121.0</span> дБ</div>
+
+  <div id="top-hud">
+    <div class="hud-box"><span class="hud-label">Вольтаж</span><span id="volt-val">14.4 V</span></div>
+    <div class="hud-box"><span class="hud-label">Давление</span><span id="spl-val">0.0 dB</span></div>
+    <div class="hud-box"><span class="hud-label">Катушка</span><span id="temp-val">25°C</span></div>
+    <div class="hud-box"><span class="hud-label">Баланс</span><span id="cash-val">5 000 ₽</span></div>
   </div>
-  <div id="scene-wrap">
-    <canvas id="cv"></canvas>
-    <div class="hud">
-      <div style="font-size:10px;color:#94a3b8">SPL ДАТЧИК • <span id="tm" style="color:#facc15">ГОТОВ</span></div>
-      <div class="db"><span id="db">0.0</span> <small style="font-size:14px">дБ</small></div>
-      <div class="sub"><span id="vt" style="color:#4ade80">14.2В</span><span id="tp" style="color:#38bdf8">28°C</span><span id="cl" style="color:#64748b">CLIP</span></div>
-    </div>
-    <div class="rival">
-      <div id="r-name">Серёга (Зубило 14)</div>
-      <div style="color:#facc15;font-weight:800">Цель: <span id="r-db">124.5</span> дБ</div>
-      <div class="rnav"><button id="r-prev">◀</button><button id="r-next">▶</button></div>
-    </div>
+
+  <div id="canvas-wrap">
+    <canvas id="gameCanvas"></canvas>
+    <div id="alert-banner">ВНИМАНИЕ: КЛИПП!</div>
   </div>
-  <div class="panels">
-    <div id="p-bat" class="panel active">
-      <div class="row">
-        <select id="trk">
-          <option value="memphis">🔥 Memphis 808 (30-38 Гц)</option>
-          <option value="wind">🌪 Low Wind (27-32 Гц)</option>
-          <option value="club">⚡ Bass Drop (35-44 Гц)</option>
-          <option value="33">〰 Синус 33 Гц (Низы)</option>
-          <option value="42">〰 Синус 42 Гц (Боевой)</option>
-        </select>
-        <button class="door" id="b-door">🚪 Закрыта</button>
-        <label class="mp3">📂 MP3<input type="file" id="up" accept="audio/*" hidden></label>
+
+  <div id="controls">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="panel-play">Пульт / Трек</button>
+      <button class="tab-btn" data-tab="panel-tune">Настройки</button>
+      <button class="tab-btn" data-tab="panel-garage">Гараж / Ремонт</button>
+    </div>
+
+    <div id="panel-play" class="panel active">
+      <select id="track-select"></select>
+      <div class="slider-row">
+        <span>Громкость:</span>
+        <input type="range" id="vol-slider" min="0" max="62" value="25" />
+        <span id="vol-num">25</span>
       </div>
-      <div class="grid">
-        <div class="box"><label>GAIN: <b id="v-g">50</b>%</label><input type="range" id="c-g" min="0" max="100" value="50"></div>
-        <div class="box"><label>LPF: <b id="v-l">80</b> Гц</label><input type="range" id="c-l" min="40" max="150" value="80"></div>
-        <div class="box"><label>SUBSONIC: <b id="v-s">25</b> Гц</label><input type="range" id="c-s" min="15" max="40" value="25"></div>
-        <div class="box"><label>ПОРТ: <b id="v-p">35</b> Гц</label><input type="range" id="c-p" min="26" max="50" value="35"></div>
-      </div>
-      <div class="btns">
-        <button class="gas" id="b-gas">🔥 ГАЗ<br><small id="rpm">850 об/мин</small></button>
-        <button class="go" id="b-go">⚔️ В БОЙ!<br><small id="prz">+1000 ₽</small></button>
+      <div class="btn-row">
+        <button class="action-btn primary" id="btn-play">▶ ВАЛИТЬ</button>
+        <button class="action-btn" id="btn-gas">⚡ ГАЗ (2500 об/мин)</button>
       </div>
     </div>
-    <div id="p-gar" class="panel">
-      <div class="row" style="justify-content:space-between">
-        <b>Гараж и покраска</b>
-        <button style="background:#7c3aed;padding:5px 9px;font-size:11px" id="b-ad">🎬 +2000 ₽</button>
+
+    <div id="panel-tune" class="panel">
+      <div class="slider-row">
+        <span>Gain Усилка:</span>
+        <input type="range" id="gain-slider" min="10" max="100" value="45" />
+        <span id="gain-num">45%</span>
       </div>
-      <div class="colors" id="c-list"></div>
-      <div class="list" id="g-list"></div>
+      <div class="slider-row">
+        <span>Subsonic (Гц):</span>
+        <input type="range" id="subsonic-slider" min="15" max="40" value="25" />
+        <span id="subsonic-num">25 Гц</span>
+      </div>
+      <div class="slider-row">
+        <span>LPF (Гц):</span>
+        <input type="range" id="lpf-slider" min="45" max="120" value="80" />
+        <span id="lpf-num">80 Гц</span>
+      </div>
     </div>
-    <div id="p-bok" class="panel">
-      <b>📖 Книга настройки</b>
-      <div class="list" id="b-list"></div>
+
+    <div id="panel-garage" class="panel">
+      <div id="garage-list"></div>
     </div>
   </div>
-  <nav>
-    <button class="active" data-p="p-bat">⚔️ Баттл</button>
-    <button data-p="p-gar">🔧 Гараж</button>
-    <button data-p="p-bok">📖 Книга</button>
-  </nav>
-</div>
-<div id="mod" class="modal hidden">
-  <div class="mcard">
-    <h2 id="m-t">ПОБЕДА!</h2>
-    <p id="m-d" style="margin:10px 0;color:#ccc;font-size:13px"></p>
-    <div id="m-r" style="font-size:20px;font-weight:900;color:#4ade80;margin-bottom:14px"></div>
-    <button class="go" style="width:100%" onclick="document.getElementById('mod').classList.add('hidden')">Ок</button>
-  </div>
-<script src="part1.js?v=11"></script>
-<script src="part2.js?v=11"></script>
-<script src="part3.js?v=11"></script>
-<script src="part4.js?v=11"></script>
-<script src="part5.js?v=11"></script>
+
+  <script src="part1.js"></script>
+  <script src="part2.js"></script>
+  <script src="part3.js"></script>
+  <script src="part4.js"></script>
+  <script src="part5.js"></script>
 </body>
-
-
-
+</html>

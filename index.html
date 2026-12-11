@@ -227,48 +227,86 @@ if(an&&fd){an.getByteFrequencyData(fd);bl=Math.max(0.35,(fd[0]+fd[1]+fd[2])/765)
 const pEf=Math.max(0.75,1.05-Math.abs(prt-trF)0.015);
 cdb=(sub.b+vib.d)(0.72+(gV/100)0.34Math.sqrt(amp.m))pEf(lpf<55?0.85:1)(subF>prt?0.82:1)(0.94+bl0.08);
 if(cdb>pk)pk=cdb;
-const dr=Math.max(0,(gV/100)(sub.w/600)amp.m-(rpm/1000)0.75pwr.c)/pwr.v;
-vt+=((14.3-dr2.2)-vt)dt3;clp=gV>76||vt<12.1;
-tp=clp?tp+((gV-65)0.35/amp.h)dt:Math.max(28,tp-4dt);
-if(vt<11.0)end("p");else if(tp>=105)end("b");else if(tm<=0)end("t");
-}else{
-cdb+=(0-cdb)dt8;vt+=(14.2-vt)dt4;tp=Math.max(28,tp-6dt);clp=false;bl=0;
-document.getElementById("tm").textContent="ГОТОВ";
+    vt += ((14.3 - dr * 2.2) - vt) * dt * 3;
+    clp = gV > 76 || vt < 12.1;
+    tp = clp ? tp + ((gV - 65) / 3 / amp.h) * dt : Math.max(28, tp - 4 * dt);
+    if (vt < 11.0) end("p");
+    else if (tp >= 105) end("b");
+    else if (tm <= 0) end("t");
+  } else {
+    cdb = cdb / 1.15;
+    vt += (14.2 - vt) / 5;
+    tp = Math.max(28, tp - 0.1);
+    clp = false;
+    bl = 0;
+    document.getElementById("tm").textContent = "ГОТОВ";
+  }
+  document.getElementById("db").textContent = cdb.toFixed(1);
+  const ve = document.getElementById("vt");
+  ve.textContent = vt.toFixed(1) + "В";
+  ve.style.color = vt < 11.8 ? "#ef4444" : "#4ade80";
+  const te = document.getElementById("tp");
+  te.textContent = Math.round(tp) + "°C";
+  te.style.color = tp > 75 ? "#f97316" : "#38bdf8";
+  document.getElementById("cl").style.color = clp ? "#ef4444" : "#64748b";
+
+    // Отрисовка машины и сабвуфера с флексом
+  cv.width = cv.clientWidth;
+  cv.height = cv.clientHeight;
+  const w = cv.width, h = cv.height;
+  const fl = bat ? Math.sin(now / 16) * (gV / 100) * (4 + bl * 6) : 0;
+  ctx.clearRect(0, 0, w, h);
+
+  // Неоновый пол
+  ctx.strokeStyle = "#1e2438";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < w; i += 30) {
+    ctx.beginPath(); ctx.moveTo(i, h / 1.3); ctx.lineTo(i - 40, h); ctx.stroke();
+  }
+
+  // Кузов универсала с флексом крыши
+  const cx = w / 2, cy = h / 1.45;
+  ctx.fillStyle = "#e2e8f0";
+  ctx.beginPath();
+  ctx.moveTo(cx - 120, cy);
+  ctx.lineTo(cx - 115, cy - 35);
+  ctx.lineTo(cx - 75, cy - 38);
+  ctx.lineTo(cx - 45, cy - 72 + fl);
+  ctx.lineTo(cx + 85, cy - 72 - fl);
+  ctx.lineTo(cx + 115, cy - 32);
+  ctx.lineTo(cx + 115, cy);
+  ctx.closePath();
+  ctx.fill();
+
+  // Стёкла
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(cx - 40, cy - 66 + fl / 2, 55, 28);
+  ctx.fillRect(cx + 22, cy - 66 - fl / 2, 58, 28);
+
+  // Диффузор сабвуфера сзади
+  ctx.fillStyle = "#111";
+  ctx.beginPath(); ctx.arc(cx + 95, cy - 48, 22, 0, 6.28); ctx.fill();
+  ctx.fillStyle = "#ff2a5f";
+  ctx.beginPath(); ctx.arc(cx + 95 + fl, cy - 48, 14 + Math.abs(fl) / 3, 0, 6.28); ctx.fill();
+
+  // Колёса
+  ctx.fillStyle = "#111";
+  [cx - 75, cx + 75].forEach(wx => {
+    ctx.beginPath(); ctx.arc(wx, cy, 22, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = "#555"; ctx.lineWidth = 3; ctx.stroke();
+  });
+
+  // Звуковые волны
+  if (bat) {
+    ctx.strokeStyle = "rgba(255,42,95,0.6)";
+    ctx.lineWidth = 2;
+    for (let r = 1; r <= 3; r++) {
+      ctx.beginPath(); ctx.arc(cx + 105, cy - 48, 15 + r * 14, -0.8, 0.8); ctx.stroke();
+    }
+  }
 }
-document.getElementById("db").textContent=cdb.toFixed(1);
-const ve=document.getElementById("vt");ve.textContent=vt.toFixed(1)+"В";ve.style.color=vt<11.8?"#ef4444":"#4ade80";
-const te=document.getElementById("tp");te.textContent=Math.round(tp)+"°C";te.style.color=tp>75?"#f97316":"#38bdf8";
-document.getElementById("cl").style.color=clp?"#ef4444":"#64748b";
-// Отрисовка машины и сабвуфера с флексом
-cv.width=cv.clientWidth;cv.height=cv.clientHeight;
-const w=cv.width,h=cv.height,fl=bat?Math.sin(now0.06)(gV/100)(4+bl6):0;
-ctx.clearRect(0,0,w,h);
-// Неоновый пол
-ctx.strokeStyle="#1e2438";ctx.lineWidth=1;
-for(let i=0;i<w;i+=30){ctx.beginPath();ctx.moveTo(i,h0.75);ctx.lineTo(i-40,h);ctx.stroke();}
-// Кузов универсала с флексом крыши
-const cx=w0.5,cy=h0.68;
-ctx.fillStyle="#e2e8f0";
-ctx.beginPath();
-ctx.moveTo(cx-120,cy);ctx.lineTo(cx-115,cy-35);ctx.lineTo(cx-75,cy-38);
-ctx.lineTo(cx-45,cy-72+fl0.8);ctx.lineTo(cx+85,cy-72-fl0.8);ctx.lineTo(cx+115,cy-32);
-ctx.lineTo(cx+115,cy);ctx.closePath();ctx.fill();
-// Стёкла с вибрацией
-ctx.fillStyle="#0f172a";
-ctx.fillRect(cx-40,cy-66+fl0.5,55,28);
-ctx.fillRect(cx+22,cy-66-fl0.5,58,28);
-// Диффузор сабвуфера сзади
-ctx.fillStyle="#111";ctx.beginPath();ctx.arc(cx+95,cy-48,22,0,Math.PI2);ctx.fill();
-ctx.fillStyle="#ff2a5f";ctx.beginPath();ctx.arc(cx+95+fl0.7,cy-48,14+Math.abs(fl)0.3,0,Math.PI2);ctx.fill();
-// Колёса
-ctx.fillStyle="#111";
-[cx-75,cx+75].forEach(wx=>{ctx.beginPath();ctx.arc(wx,cy,22,0,Math.PI2);ctx.fill();ctx.strokeStyle="#555";ctx.lineWidth=3;ctx.stroke();});
-// Звуковые волны от багажника
-ctx.strokeStyle="rgba(255,42,95,0.6)";ctx.lineWidth=2;
-for(let r=1;r<=3;r++){ctx.beginPath();ctx.arc(cx+105,cy-48,15+r*14,-0.8,0.8);ctx.stroke();}
-}
-}
-ui();gar();bok();requestAnimationFrame(loop);
+ui(); gar(); bok(); requestAnimationFrame(loop);
+
 </script>
 </body>
 </html>

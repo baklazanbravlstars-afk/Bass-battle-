@@ -89,12 +89,9 @@ function loop(now) {
   const ve = document.getElementById("vt"); ve.textContent = vt.toFixed(1) + "В"; ve.style.color = vt < 11.8 ? "#ef4444" : "#4ade80";
   const te = document.getElementById("tp"); te.textContent = Math.round(tp) + "°C"; te.style.color = tp > 75 ? "#f97316" : "#38bdf8";
   document.getElementById("cl").style.color = clp ? "#ef4444" : "#64748b";
-
-  cv.width = cv.clientWidth; cv.height = cv.clientHeight;
+    cv.width = cv.clientWidth; cv.height = cv.clientHeight;
   const w = cv.width, h = cv.height, fl = bat ? Math.sin(now / 16) * (gV / 100) * (4 + bl * 6) : 0;
   ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = "#1e2438"; ctx.lineWidth = 1;
-  for (let i = 0; i < w; i += 30) { ctx.beginPath(); ctx.moveTo(i, h / 1.3); ctx.lineTo(i - 40, h); ctx.stroke(); }
   const cx = w / 2, cy = h / 1.45;
   ctx.fillStyle = "#e2e8f0"; ctx.beginPath();
   ctx.moveTo(cx - 120, cy); ctx.lineTo(cx - 115, cy - 35); ctx.lineTo(cx - 75, cy - 38);
@@ -104,10 +101,7 @@ function loop(now) {
   ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(cx + 95, cy - 48, 22, 0, 6.28); ctx.fill();
   ctx.fillStyle = "#ff2a5f"; ctx.beginPath(); ctx.arc(cx + 95 + fl, cy - 48, 14 + Math.abs(fl) / 3, 0, 6.28); ctx.fill();
   ctx.fillStyle = "#111";
-  [cx - 75, cx + 75].forEach(wx => { ctx.beginPath(); ctx.arc(wx, cy, 22, 0, 6.28); ctx.fill(); ctx.strokeStyle = "#555"; ctx.lineWidth = 3; ctx.stroke(); });
-  if (bat) {
-    ctx.strokeStyle = "rgba(255,42,95,0.6)"; ctx.lineWidth = 2;
-    for (let r = 1; r <= 3; r++) { ctx.beginPath(); ctx.arc(cx + 105, cy - 48, 15 + r * 14, -0.8, 0.8); ctx.stroke(); }
-  }
+  ctx.beginPath(); ctx.arc(cx - 75, cy, 22, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 75, cy, 22, 0, 6.28); ctx.fill();
 }
 ui(); gar(); bok(); requestAnimationFrame(loop);

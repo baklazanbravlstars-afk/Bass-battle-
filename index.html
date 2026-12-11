@@ -8,36 +8,42 @@
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
 body{background:#090a0f;color:#fff;font-family:-apple-system,sans-serif;height:100dvh;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto}
-.top{display:flex;justify-content:space-between;padding:10px;background:#121520;border-bottom:1px solid #222}
-.pill{background:#1b2030;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:700}
-#scene-wrap{position:relative;height:34vh;background:#06070a}
+.top{display:flex;justify-content:space-between;padding:8px 10px;background:#121520;border-bottom:1px solid #222}
+.pill{background:#1b2030;padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700}
+#scene-wrap{position:relative;height:33vh;background:#06070a}
 canvas{width:100%;height:100%;display:block}
-.hud{position:absolute;top:10px;left:10px;background:rgba(15,18,28,.85);padding:8px 12px;border-radius:10px;border:1px solid #2a3045}
-.db{font-size:28px;font-weight:900;color:#ff2a5f}
-.sub{font-size:11px;display:flex;gap:8px;margin-top:2px;font-weight:700}
-.rival{position:absolute;top:10px;right:10px;background:rgba(15,18,28,.85);padding:8px;border-radius:10px;font-size:11px;text-align:right}
-.panels{flex:1;padding:10px;display:flex;flex-direction:column;overflow:hidden}
-.panel{display:none;flex-direction:column;height:100%;gap:8px}
+.hud{position:absolute;top:8px;left:8px;background:rgba(15,18,28,.85);padding:7px 10px;border-radius:10px;border:1px solid #2a3045}
+.db{font-size:26px;font-weight:900;color:#ff2a5f}
+.sub{font-size:11px;display:flex;gap:7px;margin-top:2px;font-weight:700}
+.rival{position:absolute;top:8px;right:8px;background:rgba(15,18,28,.85);padding:7px 9px;border-radius:10px;font-size:11px;text-align:right;border:1px solid #2a3045}
+.rnav{display:flex;justify-content:flex-end;gap:4px;margin-top:4px}
+.rnav button{padding:2px 8px;font-size:11px;background:#262d42;border-radius:5px}
+.panels{flex:1;padding:8px 10px;display:flex;flex-direction:column;overflow:hidden}
+.panel{display:none;flex-direction:column;height:100%;gap:7px}
 .panel.active{display:flex}
-.row{display:flex;gap:8px}
-select{flex:1;background:#181c2a;color:#fff;border:1px solid #333;padding:8px;border-radius:8px;font-size:12px}
-.mp3{background:#2563eb;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.box{background:#131622;padding:8px;border-radius:10px;border:1px solid #222}
-.box label{display:block;font-size:11px;color:#aaa;margin-bottom:4px}
+.row{display:flex;gap:6px;align-items:center}
+select{flex:1;background:#181c2a;color:#fff;border:1px solid #333;padding:7px;border-radius:8px;font-size:12px}
+.mp3{background:#2563eb;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700}
+.door{background:#1e293b;border:1px solid #334155;padding:7px 9px;border-radius:8px;font-size:11px;font-weight:700}
+.door.open{background:#0284c7;border-color:#38bdf8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.box{background:#131622;padding:7px;border-radius:10px;border:1px solid #222}
+.box label{display:block;font-size:11px;color:#aaa;margin-bottom:3px}
 input[type=range]{width:100%;accent-color:#ff2a5f}
 .btns{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:auto}
-button{border:none;border-radius:12px;padding:12px;color:#fff;font-weight:800;font-size:14px}
+button{border:none;border-radius:12px;padding:11px;color:#fff;font-weight:800;font-size:14px}
 .gas{background:#d97706}.go{background:#e11d48}.go:disabled{opacity:.5}
-.list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.card{background:#141824;padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid #222}
+.list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
+.card{background:#141824;padding:9px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid #222}
 .card h4{font-size:13px}.card p{font-size:11px;color:#999}
-.buy{background:#22c55e;color:#000;padding:8px 12px;border-radius:8px;font-size:12px}
+.buy{background:#22c55e;color:#000;padding:7px 11px;border-radius:8px;font-size:12px}
 .buy:disabled{background:#334155;color:#888}
+.colors{display:flex;gap:6px;margin-bottom:4px}
+.cdot{width:26px;height:26px;border-radius:50%;border:2px solid #fff}
 .book{background:#141824;padding:10px;border-radius:10px;border-left:3px solid #38bdf8}
 .book h4{font-size:13px;color:#38bdf8;margin-bottom:4px}.book p{font-size:12px;color:#ccc;line-height:1.35}
 nav{display:grid;grid-template-columns:repeat(3,1fr);background:#10131c;border-top:1px solid #222}
-nav button{background:none;color:#64748b;border-radius:0;padding:12px}
+nav button{background:none;color:#64748b;border-radius:0;padding:11px}
 nav button.active{color:#ff2a5f;background:rgba(255,42,95,.1)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:20px;z-index:99}
 .mcard{background:#161a26;padding:20px;border-radius:16px;text-align:center;width:100%;max-width:320px}
@@ -59,19 +65,22 @@ nav button.active{color:#ff2a5f;background:rgba(255,42,95,.1)}
       <div class="sub"><span id="vt" style="color:#4ade80">14.2В</span><span id="tp" style="color:#38bdf8">28°C</span><span id="cl" style="color:#64748b">CLIP</span></div>
     </div>
     <div class="rival">
-      <div id="r-name">Серёга (2114)</div>
+      <div id="r-name">Серёга (Зубило 14)</div>
       <div style="color:#facc15;font-weight:800">Цель: <span id="r-db">124.5</span> дБ</div>
+      <div class="rnav"><button id="r-prev">◀</button><button id="r-next">▶</button></div>
     </div>
   </div>
   <div class="panels">
     <div id="p-bat" class="panel active">
       <div class="row">
         <select id="trk">
-          <option value="32">Синус 32 Гц (Ветер)</option>
-          <option value="38">Синус 38 Гц (Повседнев)</option>
-          <option value="45">Синус 45 Гц (Боевой)</option>
-          <option value="808">808 Суб-бас (Без писка)</option>
+          <option value="memphis">🔥 Memphis 808 (30-38 Гц)</option>
+          <option value="wind">🌪 Low Wind (27-32 Гц)</option>
+          <option value="club">⚡ Bass Drop (35-44 Гц)</option>
+          <option value="33">〰 Синус 33 Гц (Низы)</option>
+          <option value="42">〰 Синус 42 Гц (Боевой)</option>
         </select>
+        <button class="door" id="b-door">🚪 Закрыта</button>
         <label class="mp3">📂 MP3<input type="file" id="up" accept="audio/*" hidden></label>
       </div>
       <div class="grid">
@@ -86,10 +95,11 @@ nav button.active{color:#ff2a5f;background:rgba(255,42,95,.1)}
       </div>
     </div>
     <div id="p-gar" class="panel">
-      <div class="row" style="justify-content:space-between;align-items:center">
-        <b>Гараж и железо</b>
-        <button style="background:#7c3aed;padding:6px 10px;font-size:11px" id="b-ad">🎬 +2000 ₽</button>
+      <div class="row" style="justify-content:space-between">
+        <b>Гараж и покраска</b>
+        <button style="background:#7c3aed;padding:5px 9px;font-size:11px" id="b-ad">🎬 +2000 ₽</button>
       </div>
+      <div class="colors" id="c-list"></div>
       <div class="list" id="g-list"></div>
     </div>
     <div id="p-bok" class="panel">
@@ -111,8 +121,8 @@ nav button.active{color:#ff2a5f;background:rgba(255,42,95,.1)}
     <button class="go" style="width:100%" onclick="document.getElementById('mod').classList.add('hidden')">Ок</button>
   </div>
 </div>
-<script src="part1.js?v=5"></script>
-<script src="part2.js?v=5"></script>
-<script src="part3.js?v=5"></script>
-<script src="part4.js?v=5"></script>
+<script src="part1.js?v=7"></script>
+<script src="part2.js?v=7"></script>
+<script src="part3.js?v=7"></script>
+<script src="part4.js?v=7"></script>
 </body>

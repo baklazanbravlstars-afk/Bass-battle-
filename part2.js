@@ -1,98 +1,339 @@
-document.getElementById("up").onchange = e => {
-  const f = e.target.files[0]; if (!f) return; initA();
-  if (!mp3) { mp3 = new Audio(); ms = ac.createMediaElementSource(mp3); ms.connect(fSub); }
-  mp3.src = URL.createObjectURL(f); cmp3 = true;
-  const s = document.getElementById("trk");
-  let o = s.querySelector('option[value="c"]') || document.createElement("option");
-  o.value = "c"; o.textContent = "🎵 " + f.name.slice(0, 15);
-  s.appendChild(o); s.value = "c";
+// part2.js — 10 современных треков (808, Phonk, Trap, Memphis) + звуки поломок
+
+const TRACKS = [
+  {
+    name: "1. Night Drive Phonk (33 Гц)", bpm: 132, peakFreq: 33, synthType: "cowbell",
+    bass:,
+    slides:,
+    melody:,
+    hats: [1,1,1,1, 1,1,2,1, 1,1,1,1, 1,2,2,1]
+  },
+  {
+    name: "2. Memphis Ghost 808 (29 Гц)", bpm: 140, peakFreq: 29, synthType: "bell",
+    bass:,
+    slides:,
+    melody:,
+    hats: [1,0,1,1, 1,1,1,0, 1,0,1,2, 1,1,1,1]
+  },
+  {
+    name: "3. Low Bass Wind (26 Гц — Жесть)", bpm: 124, peakFreq: 26, synthType: "pad",
+    bass:,
+    slides:,
+    melody:,
+    hats: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,1,1,0]
+  },
+  {
+    name: "4. Street Trap Bounce (38 Гц)", bpm: 146, peakFreq: 38, synthType: "pluck",
+    bass:,
+    slides:,
+    melody:,
+    hats: [1,1,2,1, 1,1,1,2, 1,1,2,1, 2,2,1,1]
+  },
+  {
+    name: "5. Drift King Cowbell (35 Гц)", bpm: 138, peakFreq: 35, synthType: "cowbell",
+    bass:,
+    slides:,
+    melody:,
+    hats: [1,1,1,1, 2,1,1,1, 1,1,1,1, 1,2,2,2]
+  },
+  {
+    name: "6. Deep Sub Destroyer (28 Гц)", bpm: 128, peakFreq: 28, synthType: "bell",
+    bass:,
+    slides:,
+    melody:,
+    hats: [1,0,1,1, 1,0,1,1, 1,0,1,1, 1,2,1,0]
+  },
+  {
+    name: "7. Dark Drill Glides (36 Гц)", bpm: 142, peakFreq: 36, synthType: "pluck",
+    bass:,
+    slides:,
+    melody:,
+    hats: [1,0,1,1, 0,1,1,0, 1,0,1,2, 0,1,2,1]
+  },
+  {
+    name: "8. Slowed & Reverb 808 (30 Гц)", bpm: 112, peakFreq: 30, synthType: "pad",
+    bass:,
+    slides:,
+    melody:,
+    hats: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,2,0]
+  },
+  {
+    name: "9. Club Punch Bass (44 Гц)", bpm: 135, peakFreq: 44, synthType: "cowbell",
+    bass:,
+    slides:,
+    melody:,
+    hats: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,2,1,2]
+  },
+  {
+    name: "10. Sine Sweep 25->50 Гц (Замер)", bpm: 120, peakFreq: 35, synthType: "none",
+    bass:,
+    slides:,
+    melody:,
+    hats: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
+  }
+];
+
+const AUDIO = {
+  ctx: null,
+  masterGain: null,
+  subFilter: null,
+  lpfFilter: null,
+  shaper: null,
+  noiseBuffer: null,
+  step: 0,
+  nextNoteTime: 0,
+  currentBassLevel: 0,
+  currentFreq: 35,
+  beltOsc: null,
+  beltGain: null
 };
-document.getElementById("trk").onchange = e => { cmp3 = e.target.value === "c"; };
 
-document.getElementById("b-door").onclick = e => {
-  doorOpen = !doorOpen;
-  e.target.textContent = doorOpen ? "🚪 Открыта" : "🚪 Закрыта";
-  e.target.classList.toggle("open", doorOpen);
-};
+function initAudio() {
+  if (AUDIO.ctx) return;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  AUDIO.ctx = new AudioCtx();
 
-document.getElementById("r-prev").onclick = () => { if (st.ri > 0) { st.ri--; sv(); ui(); } };
-document.getElementById("r-next").onclick = () => { if (st.ri < DB.rv.length - 1) { st.ri++; sv(); ui(); } };
+  AUDIO.masterGain = AUDIO.ctx.createGain();
+  AUDIO.masterGain.gain.value = 0.7;
 
-function ui() {
-  const r = DB.rv[Math.min(st.ri, DB.rv.length - 1)];
-  document.getElementById("u-mon").textContent = Math.floor(st.m);
-  document.getElementById("u-lig").textContent = r.l;
-  document.getElementById("u-rec").textContent = st.rec.toFixed(1);
-  document.getElementById("r-name").textContent = r.n;
-  document.getElementById("r-db").textContent = r.d.toFixed(1);
-  document.getElementById("prz").textContent = "+" + r.r + " ₽";
+  // Сабсоник и LPF фильтры для сабвуфера
+  AUDIO.subFilter = AUDIO.ctx.createBiquadFilter();
+  AUDIO.subFilter.type = "highpass";
+  AUDIO.subFilter.frequency.value = STATE.subsonic;
+
+  AUDIO.lpfFilter = AUDIO.ctx.createBiquadFilter();
+  AUDIO.lpfFilter.type = "lowpass";
+  AUDIO.lpfFilter.frequency.value = STATE.lpf;
+
+  // Сатуратор для имитации клиппа (квадратный сигнал)
+  AUDIO.shaper = AUDIO.ctx.createWaveShaper();
+  AUDIO.shaper.curve = makeDistortionCurve(0);
+
+  AUDIO.subFilter.connect(AUDIO.lpfFilter);
+  AUDIO.lpfFilter.connect(AUDIO.shaper);
+  AUDIO.shaper.connect(AUDIO.masterGain);
+  AUDIO.masterGain.connect(AUDIO.ctx.destination);
+
+  // Буфер белого шума (для хэтов, снэйров и дребезга)
+  const bufSize = AUDIO.ctx.sampleRate * 1.5;
+  AUDIO.noiseBuffer = AUDIO.ctx.createBuffer(1, bufSize, AUDIO.ctx.sampleRate);
+  const data = AUDIO.noiseBuffer.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+  // Генератор свиста ремня
+  AUDIO.beltOsc = AUDIO.ctx.createOscillator();
+  AUDIO.beltOsc.type = "sawtooth";
+  AUDIO.beltOsc.frequency.value = 2400;
+  AUDIO.beltGain = AUDIO.ctx.createGain();
+  AUDIO.beltGain.gain.value = 0;
+  AUDIO.beltOsc.connect(AUDIO.beltGain);
+  AUDIO.beltGain.connect(AUDIO.ctx.destination);
+  AUDIO.beltOsc.start();
 }
 
-function gar() {
-  const cl = document.getElementById("c-list"); cl.innerHTML = "";
-  DB.cols.forEach(c => {
-    const b = document.createElement("button"); b.className = "cdot"; b.style.background = c;
-    b.onclick = () => { st.col = c; sv(); };
-    cl.appendChild(b);
-  });
-
-  const l = document.getElementById("g-list"); l.innerHTML = "";
-  DB.up.forEach(c => {
-    const lv = st.lv[c.id] || 0, cur = c.l[lv], nxt = c.l[lv + 1], d = document.createElement("div"); d.className = "card";
-    d.innerHTML = "<div><h4>" + c.n + ": " + cur.t + "</h4><p>" + (nxt ? "След: " + nxt.t : "Максимум") + "</p></div>" +
-      "<button class='buy' " + (!nxt || st.m < nxt.p ? "disabled" : "") + ">" + (nxt ? nxt.p + " ₽" : "МАКС") + "</button>";
-    if (nxt) d.querySelector("button").onclick = () => {
-      if (st.m >= nxt.p) { st.m -= nxt.p; st.lv[c.id] = lv + 1; sv(); ui(); gar(); }
-    };
-    l.appendChild(d);
-  });
+function makeDistortionCurve(amount) {
+  const n = 44100;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    curve[i] = amount === 0 ? x : Math.tanh(x * (1 + amount * 6));
+  }
+  return curve;
 }
 
-function bok() {
-  const l = document.getElementById("b-list"); l.innerHTML = "";
-  DB.bk.forEach(b => {
-    const d = document.createElement("div"); d.className = "book";
-    d.innerHTML = "<h4>" + b.t + "</h4><p>" + b.x + "</p>"; l.appendChild(d);
-  });
+function updateAudioParams() {
+  if (!AUDIO.ctx) return;
+  AUDIO.subFilter.frequency.setTargetAtTime(STATE.subsonic, AUDIO.ctx.currentTime, 0.05);
+  AUDIO.lpfFilter.frequency.setTargetAtTime(STATE.lpf, AUDIO.ctx.currentTime, 0.05);
+
+  const volNorm = STATE.isPlaying ? (STATE.vol / 62) : 0;
+  AUDIO.masterGain.gain.setTargetAtTime(volNorm * 0.85, AUDIO.ctx.currentTime, 0.05);
+
+  // Искажения при клиппе
+  AUDIO.shaper.curve = makeDistortionCurve(STATE.isClipping ? 1.5 : 0.15);
+
+  // Свист ремня генератора
+  if (STATE.beltSqueal && STATE.isPlaying) {
+    AUDIO.beltOsc.frequency.setTargetAtTime(2200 + Math.random() * 600, AUDIO.ctx.currentTime, 0.04);
+    AUDIO.beltGain.gain.setTargetAtTime(0.06, AUDIO.ctx.currentTime, 0.05);
+  } else {
+    AUDIO.beltGain.gain.setTargetAtTime(0, AUDIO.ctx.currentTime, 0.05);
+  }
 }
 
-new Array("g", "l", "s", "p").forEach(k => {
-  const e = document.getElementById("c-" + k);
-  e.oninput = () => {
-    document.getElementById("v-" + k).textContent = e.value;
-    if (sg && k === "g") sg.gain.value = e.value / 220;
-    if (cmp3 && mp3 && k === "g") mp3.volume = Math.min(1, e.value / 100);
-    if (k === "l" || k === "s") updFilters();
-  };
-});
+function scheduleStep(time, stepIdx) {
+  const tr = TRACKS[STATE.trackIdx];
+  const stepDur = (60 / tr.bpm) / 4; // 16-е доли
+  const bassFreq = tr.bass[stepIdx];
+  const isSlide = tr.slides[stepIdx];
+  const melFreq = tr.melody[stepIdx];
+  const hatType = tr.hats[stepIdx];
 
-const bGas = document.getElementById("b-gas");
-bGas.onpointerdown = e => { e.preventDefault(); gas = true; };
-window.onpointerup = () => gas = false;
-window.onpointercancel = () => gas = false;
+  // 1. 808 БАС + КИК
+  if (bassFreq > 0) {
+    AUDIO.currentFreq = bassFreq;
+    AUDIO.currentBassLevel = 1.0;
 
-document.getElementById("b-ad").onclick = () => { st.m += 2000; sv(); ui(); gar(); };
-document.getElementById("b-go").onclick = () => {
-  if (bat) return;
-  bat = true; tm = 15; pk = 0; tp = 30; engT = 85; vt = 14.2;
-  document.getElementById("b-go").disabled = true;
-  startA();
-};
+    const osc = AUDIO.ctx.createOscillator();
+    const gain = AUDIO.ctx.createGain();
+    osc.type = "sine";
 
-document.querySelectorAll("nav button").forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll("nav button,.panel").forEach(x => x.classList.remove("active"));
-    b.classList.add("active"); document.getElementById(b.dataset.p).classList.add("active");
-    if (b.dataset.p === "p-gar") gar();
-  };
-});
+    // Панч кика в начале ноты
+    osc.frequency.setValueAtTime(bassFreq * 2.2, time);
+    osc.frequency.exponentialRampToValueAtTime(bassFreq, time + 0.045);
 
-function end(w) {
-  bat = false; stopA(); document.getElementById("b-go").disabled = false;
-  const r = DB.rv[Math.min(st.ri, DB.rv.length - 1)], t = document.getElementById("m-t"), d = document.getElementById("m-d"), rw = document.getElementById("m-r");
-  if (w === "p") { t.textContent = "PROTECT!"; t.style.color = "#ef4444"; d.textContent = "Просад ниже 11.0В! Играй газом."; rw.textContent = "+150 ₽"; st.m += 150; }
-  else if (w === "b") { t.textContent = "САБ СГОРЕЛ!"; t.style.color = "#f97316"; d.textContent = "Катушка 105°C! Убавь GAIN или открой дверь."; rw.textContent = "-200 ₽"; st.m = Math.max(0, st.m - 200); }
-  else if (pk >= r.d) { t.textContent = "ПОБЕДА!"; t.style.color = "#4ade80"; d.textContent = "Пик " + pk.toFixed(1) + " дБ (Цель " + r.d + " дБ)"; rw.textContent = "+" + r.r + " ₽"; st.m += r.r; if (pk > st.rec) st.rec = pk; if (st.ri < DB.rv.length - 1) st.ri++; }
-  else { t.textContent = "МАЛО ДБ!"; t.style.color = "#facc15"; d.textContent = "Выдал " + pk.toFixed(1) + " дБ из " + r.d + " дБ"; const p = Math.floor(r.r / 4); rw.textContent = "+" + p + " ₽"; st.m += p; }
-  sv(); ui(); document.getElementById("mod").classList.remove("hidden");
+    // Глайд (слайд) к следующей ноте если задан
+    if (isSlide) {
+      const nextFreq = tr.bass[(stepIdx + 1) % 16] || bassFreq * 1.25;
+      osc.frequency.setValueAtTime(bassFreq, time + stepDur * 0.4);
+      osc.frequency.exponentialRampToValueAtTime(nextFreq, time + stepDur * 0.95);
+    }
+
+    const drive = Math.min(1.0, (STATE.gain / 80));
+    gain.gain.setValueAtTime(0.01, time);
+    gain.gain.linearRampToValueAtTime(drive, time + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + stepDur * 1.35);
+
+    osc.connect(gain);
+    gain.connect(AUDIO.subFilter);
+    osc.start(time);
+    osc.stop(time + stepDur * 1.4);
+
+    // Дребезг нешумленного металла салона (если шумка слабая)
+    if (getDead().lvl < 2 && STATE.vol > 20) {
+      playRattle(time, stepDur, getDead().lvl === 0 ? 0.14 : 0.04);
+    }
+
+    // Жесткий стук катушки о керн при превышении Xmax
+    if (STATE.bottomingOut) {
+      playCoilKnock(time);
+    }
+  } else {
+    AUDIO.currentBassLevel *= 0.65;
+  }
+
+  // 2. МЕЛОДИЯ (Фонк ковбелл / Белл / Пэды)
+  if (melFreq > 0 && tr.synthType !== "none") {
+    playSynth(time, melFreq, stepDur, tr.synthType);
+  }
+
+  // 3. СНЭЙР (на 4 и 12 шаге)
+  if ((stepIdx === 4 || stepIdx === 12) && tr.synthType !== "none") {
+    playSnare(time);
+  }
+
+  // 4. ХЭТЫ (включая трэп-перебивки при hatType === 2)
+  if (hatType > 0) {
+    playHat(time, 0.05);
+    if (hatType === 2) {
+      playHat(time + stepDur * 0.5, 0.04);
+    }
+  }
+}
+
+function playSynth(time, freq, dur, type) {
+  const osc = AUDIO.ctx.createOscillator();
+  const gain = AUDIO.ctx.createGain();
+
+  if (type === "cowbell") {
+    osc.type = "square";
+    const filt = AUDIO.ctx.createBiquadFilter();
+    filt.type = "bandpass";
+    filt.frequency.value = freq * 1.5;
+    filt.Q.value = 3.0;
+    osc.connect(filt);
+    filt.connect(gain);
+  } else if (type === "bell") {
+    osc.type = "triangle";
+    osc.connect(gain);
+  } else {
+    osc.type = "sawtooth";
+    const filt = AUDIO.ctx.createBiquadFilter();
+    filt.type = "lowpass";
+    filt.frequency.value = 1400;
+    osc.connect(filt);
+    filt.connect(gain);
+  }
+
+  osc.frequency.setValueAtTime(freq, time);
+  gain.gain.setValueAtTime(0.14, time);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + dur * (type === "pad" ? 1.8 : 0.85));
+
+  gain.connect(AUDIO.masterGain);
+  osc.start(time);
+  osc.stop(time + dur * 1.9);
+}
+
+function playSnare(time) {
+  const src = AUDIO.ctx.createBufferSource();
+  src.buffer = AUDIO.noiseBuffer;
+  const filt = AUDIO.ctx.createBiquadFilter();
+  filt.type = "highpass";
+  filt.frequency.value = 900;
+  const gain = AUDIO.ctx.createGain();
+  gain.gain.setValueAtTime(0.22, time);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
+
+  src.connect(filt);
+  filt.connect(gain);
+gain.connect(AUDIO.masterGain);
+src.start(time);
+src.stop(time + 0.15);
+}
+function playHat(time, len) {
+const src = AUDIO.ctx.createBufferSource();
+src.buffer = AUDIO.noiseBuffer;
+const filt = AUDIO.ctx.createBiquadFilter();
+filt.type = "highpass";
+filt.frequency.value = 6500;
+const gain = AUDIO.ctx.createGain();
+gain.gain.setValueAtTime(0.09, time);
+gain.gain.exponentialRampToValueAtTime(0.001, time + len);
+src.connect(filt);
+filt.connect(gain);
+gain.connect(AUDIO.masterGain);
+src.start(time);
+src.stop(time + len + 0.01);
+}
+function playRattle(time, dur, level) {
+const src = AUDIO.ctx.createBufferSource();
+src.buffer = AUDIO.noiseBuffer;
+const filt = AUDIO.ctx.createBiquadFilter();
+filt.type = "bandpass";
+filt.frequency.value = 260 + Math.random() * 140;
+filt.Q.value = 5;
+const gain = AUDIO.ctx.createGain();
+gain.gain.setValueAtTime(level, time);
+gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.8);
+src.connect(filt);
+filt.connect(gain);
+gain.connect(AUDIO.ctx.destination);
+src.start(time);
+src.stop(time + dur * 0.85);
+}
+function playCoilKnock(time) {
+const osc = AUDIO.ctx.createOscillator();
+const gain = AUDIO.ctx.createGain();
+osc.type = "square";
+osc.frequency.setValueAtTime(140, time);
+osc.frequency.exponentialRampToValueAtTime(45, time + 0.04);
+gain.gain.setValueAtTime(0.45, time);
+gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+osc.connect(gain);
+gain.connect(AUDIO.ctx.destination);
+osc.start(time);
+osc.stop(time + 0.05);
+}
+function tickAudioScheduler() {
+if (!AUDIO.ctx || !STATE.isPlaying || STATE.fuseBlown || STATE.coilHealth <= 0) {
+AUDIO.currentBassLevel = 0;
+return;
+}
+const tr = TRACKS[STATE.trackIdx];
+const stepDur = (60 / tr.bpm) / 4;
+while (AUDIO.nextNoteTime < AUDIO.ctx.currentTime + 0.1) {
+scheduleStep(AUDIO.nextNoteTime, AUDIO.step);
+AUDIO.nextNoteTime += stepDur;
+AUDIO.step = (AUDIO.step + 1) % 16;
+}
 }

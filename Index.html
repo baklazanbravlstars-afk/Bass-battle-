@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BASS BATTLE: SPL Arena</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <div class="stat-pill money">💰 <span id="ui-money">1500</span> ₽</div>
+      <div class="stat-pill league">🏆 <span id="ui-league">Лига: Двор</span></div>
+      <div class="stat-pill record">🔊 <span id="ui-record">124.0</span> дБ</div>
+    </header>
+
+    <div id="canvas-container">
+      <canvas id="game-canvas"></canvas>
+      
+      <div id="spl-meter" class="glass-card">
+        <div class="meter-row">
+          <span class="label">ДАТЧИК SPL</span>
+          <span id="battle-timer" class="timer">15.0с</span>
+        </div>
+        <div class="db-display"><span id="live-db">0.0</span> <small>дБ</small></div>
+        <div class="sub-meters">
+          <span id="live-volt" class="volt-ok">⚡ 14.2 В</span>
+          <span id="live-temp" class="temp-ok">🌡 28°C</span>
+          <span id="live-clip" class="clip-off">CLIP</span>
+        </div>
+      </div>
+
+      <div id="rival-badge" class="glass-card hidden">
+        <div class="rival-name" id="rival-name">Соперник: Серёга на ВАЗ-2114</div>
+        <div class="rival-target">Цель: <strong id="rival-db">128.5</strong> дБ</div>
+      </div>
+    </div>
+
+    <main id="panels">
+      <section id="tab-battle" class="panel active">
+        <div class="audio-bar">
+          <select id="track-select" class="dark-select">
+            <option value="32">Синус 32 Гц (Низкий ветер)</option>
+            <option value="38">Синус 38 Гц (Повседнев)</option>
+            <option value="45">Синус 45 Гц (Боевой пик)</option>
+            <option value="808">808 Суб-бас бит (Без писка)</option>
+          </select>
+          <label class="mp3-btn">
+            📂 Свой MP3
+            <input type="file" id="mp3-upload" accept="audio/*" hidden />
+          </label>
+        </div>
+
+        <div class="knobs-grid">
+          <div class="knob-box">
+            <label>GAIN: <span id="val-gain">50</span>%</label>
+            <input type="range" id="ctrl-gain" min="0" max="100" value="50" />
+          </div>
+          <div class="knob-box">
+            <label>LPF (Срез): <span id="val-lpf">80</span> Гц</label>
+            <input type="range" id="ctrl-lpf" min="40" max="150" value="80" />
+          </div>
+          <div class="knob-box">
+            <label>SUBSONIC: <span id="val-sub">25</span> Гц</label>
+            <input type="range" id="ctrl-sub" min="15" max="40" value="25" />
+          </div>
+          <div class="knob-box">
+            <label>ПОРТ КОРОБА: <span id="val-port">35</span> Гц</label>
+            <input type="range" id="ctrl-port" min="26" max="50" value="35" />
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-gas" class="gas-btn" type="button">
+            🔥 ПОДГАЗОВАТЬ<br><small id="rpm-label">850 об/мин</small>
+          </button>
+          <button id="btn-start-battle" class="battle-btn" type="button">
+            ⚔️ В БОЙ!<br><small id="prize-label">Ставка: +1000 ₽</small>
+          </button>
+        </div>
+      </section>
+
+      <section id="tab-garage" class="panel">
+        <div class="panel-header">
+          <h3>Твоё железо</h3>
+          <button id="btn-ad-bonus" class="ad-btn">🎬 +2000 ₽ (Бонус)</button>
+        </div>
+        <div id="garage-list" class="scroll-list"></div>
+      </section>
+
+      <section id="tab-book" class="panel">
+        <div class="panel-header">
+          <h3>📖 Книга автозвукера</h3>
+        </div>
+        <div id="book-list" class="scroll-list"></div>
+      </section>
+    </main>
+
+    <div id="result-modal" class="modal hidden">
+      <div class="modal-card">
+        <h2 id="res-title">ПОБЕДА!</h2>
+        <p id="res-desc">Ты выдал 131.4 дБ и передул соперника!</p>
+        <div class="res-reward" id="res-reward">+1500 ₽</div>
+        <button id="btn-close-modal" class="battle-btn">Продолжить</button>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tab-battle">⚔️ Баттл</button>
+      <button class="nav-btn" data-tab="tab-garage">🔧 Гараж</button>
+      <button class="nav-btn" data-tab="tab-book">📖 Книга</button>
+    </nav>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

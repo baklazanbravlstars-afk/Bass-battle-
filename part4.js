@@ -1,67 +1,124 @@
-function loop(now) {
-  requestAnimationFrame(loop);
-  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+// part4.js — Гараж, магазин железа и ремонт поломок
 
-  if (gas && engT < 112) engT += 3.8 * dt;
-  else engT = Math.max(85, engT - 5.5 * dt);
-  const overheat = engT > 108;
-  const targetRpm = (gas && !overheat) ? 3600 : 850;
-  rpm += (targetRpm - rpm) / 7;
-  const rpmEl = document.getElementById("rpm");
-  rpmEl.textContent = overheat ? "ПЕРЕГРЕВ " + Math.round(engT) + "°C!" : Math.round(rpm) + " об/мин";
-  rpmEl.style.color = overheat ? "#ef4444" : "#fff";
+function renderGarage() {
+  const container = document.getElementById("garage-list");
+  if (!container) return;
 
-  const tn = DB.up[0].l[st.lv.tn || 0];
-  const hu = DB.up[1].l[st.lv.hu || 0];
-  const fr = DB.up[2].l[st.lv.fr || 0];
-  const bx = DB.up[3].l[st.lv.bx || 0];
-  const car = DB.up[4].l[st.lv.c || 0];
-  const sub = DB.up[5].l[st.lv.s || 0];
-  const amp = DB.up[6].l[st.lv.a || 0];
-  const pwr = DB.up[7].l[st.lv.p || 0];
+  let html = "";
 
-  const gV = Number(document.getElementById("c-g").value), lpf = Number(document.getElementById("c-l").value);
-  const subF = Number(document.getElementById("c-s").value), prt = Number(document.getElementById("c-p").value);
+  // 1. БЛОК РЕМОНТА (показываем только при наличии поломок или износа)
+  const needsRepair = STATE.fuseBlown || STATE.mirrorFallen || STATE.cracks.length > 0 || STATE.coilHealth < 95;
+  if (needsRepair) {
+    html += `<div style="background:#1c1418; border:1px solid #be123c; border-radius:8px; padding:8px; margin-bottom:8px;">
+      <div style="font-size:11px; font-weight:800; color:#fb7185; margin-bottom:6px;">РЕМОНТ И ОБСЛУЖИВАНИЕ</div>`;
 
-  if (bat) {
-    tm -= dt; document.getElementById("tm").textContent = Math.max(0, tm).toFixed(1) + "с";
-    if (an && fd) { an.getByteFrequencyData(fd); bl = Math.max(0.3, (fd[0] + fd[1] + fd[2]) / 765); } else bl = 0.85;
+    if (STATE.fuseBlown) {
+      html += makeActionRow("Сгорел предохранитель (ANL)", "300 ₽", "repairFuse()", "repair");
+    }
+    if (STATE.coilHealth < 95) {
+      const rewindCost = Math.round((100 - STATE.coilHealth) * 25 + 500);
+      const label = STATE.coilHealth <= 0 ? "Саб сгорел! Перемотка катушки" : `Износ катушки (${Math.round(STATE.coilHealth)}%)`;
+      html += makeActionRow(label, `${rewindCost} ₽`, `repairCoil(${rewindCost})`, "repair");
+    }
+    if (STATE.mirrorFallen) {
+      html += makeActionRow("Приклеить салонное зеркало", "400 ₽", "repairMirror()", "repair");
+    }
+    if (STATE.cracks.length > 0) {
+      const glassCost = STATE.cracks.length * 1500;
+      html += makeActionRow(`Замена лобового (трещин: ${STATE.cracks.length})`, `${glassCost} ₽`, `repairGlass(${glassCost})`, "repair");
+    }
 
-    const diff = prt - curTrkFreq;
-    const carBonus = 1 + Math.max(0, 1 - Math.abs(car.res - curTrkFreq) / 20) * 0.025;
-    const pEf = Math.max(0.76, 1.06 - Math.abs(diff) / (bx.wide * 3));
-    const belowPort = diff > 4 ? (diff - 4) * 0.14 : 0;
-    const boxRise = 1 + Math.max(0, 1 - Math.abs(diff) / 15) * 0.25;
-    const thermLoss = tp > 55 ? 1 - ((tp - 55) / 50) * 0.035 : 1;
-    const doorMult = doorOpen ? 0.985 : 1.0;
-    const frontBonus = (doorOpen ? fr.db : fr.db * 0.3) + tn.db;
-
-    const gB = 0.72 + (gV / 285) + Math.sqrt(amp.m) / 14.5;
-    cdb = sub.b * hu.bonus * bx.k * car.k * carBonus * doorMult * gB * pEf * thermLoss * (lpf < 55 ? 0.86 : 1) * (subF > prt ? 0.82 : 1) * (0.94 + bl / 11) + frontBonus;
-    if (cdb > pk) pk = cdb;
-
-    const totalWatts = sub.w + (doorOpen ? fr.w : fr.w * 0.4);
-    const pDr = ((gV / 100) * (totalWatts / 580) * amp.m) / boxRise;
-    const gGn = (rpm / 1280) * pwr.c;
-    const dr = Math.max(0, pDr - gGn) / pwr.v;
-    vt += ((14.4 - dr * 2.3) - vt) / 10;
-
-    clp = gV > hu.clip || vt < 12.0;
-    const coolMult = doorOpen ? 1.6 : 1.0;
-    const heatRate = ((clp ? (gV - (hu.clip - 15)) / 2.6 : 0) + belowPort * 8) / (amp.h * coolMult);
-    tp = heatRate > 0 ? tp + heatRate * dt : Math.max(28, tp - 4.5 * coolMult * dt);
-
-    if (vt < 11.0) end("p"); else if (tp >= 105) end("b"); else if (tm <= 0) end("t");
-  } else {
-    cdb = cdb / 1.15; vt += (14.2 - vt) / 10; tp = Math.max(28, tp - 0.15); clp = false; bl = 0;
-    document.getElementById("tm").textContent = "ГОТОВ";
+    html += `</div>`;
   }
 
-  document.getElementById("db").textContent = cdb.toFixed(1);
-  const ve = document.getElementById("vt"); ve.textContent = vt.toFixed(1) + "В"; ve.style.color = vt < 11.8 ? "#ef4444" : "#4ade80";
-  const te = document.getElementById("tp"); te.textContent = Math.round(tp) + "°C"; te.style.color = tp > 75 ? "#f97316" : "#38bdf8";
-  document.getElementById("cl").style.color = clp ? "#ef4444" : "#64748b";
-  drawScene(now, dt, gV);
+  // 2. МАГАЗИН ЖЕЛЕЗА И ТЮНИНГА
+  html += renderUpgradeSection("САБВУФЕР", DB.subs, STATE.subId, "subId", (item) => `${item.rms}Вт | Xmax ${item.xmax}мм | Fs ${item.fs}Гц`);
+  html += renderUpgradeSection("УСИЛИТЕЛЬ", DB.amps, STATE.ampId, "ampId", (item) => `${item.power}Вт | КПД ${Math.round(item.eff * 100)}%`);
+  html += renderUpgradeSection("ПИТАНИЕ И ГЕНЕРАТОР", DB.power, STATE.powerId, "powerId", (item) => `Гена ${item.amps}А | АКБ ${item.cap}Ач`);
+  html += renderUpgradeSection("ШУМОИЗОЛЯЦИЯ", DB.deadening, STATE.deadId, "deadId", (item) => `Прибавка +${item.bonusDb} дБ`);
+
+  container.innerHTML = html;
 }
 
-ui(); gar(); bok(); requestAnimationFrame(loop);
+function renderUpgradeSection(title, list, currentId, stateKey, descFn) {
+  let block = `<div style="background:#181820; border:1px solid #2a2a36; border-radius:8px; padding:8px; margin-bottom:8px;">
+    <div style="font-size:10px; font-weight:800; color:#94a3b8; margin-bottom:6px;">${title}</div>`;
+
+  list.forEach((item, idx) => {
+    const isInstalled = idx === currentId;
+    const isOwned = idx < currentId; // Считаем прошлые ступени пройденными
+    const subInfo = `<div style="font-size:10px; color:#888899;">${descFn(item)}</div>`;
+
+    if (isInstalled) {
+      block += `<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #23232e;">
+        <div><div style="font-size:12px; font-weight:700; color:#4ade80;">✓ ${item.name}</div>${subInfo}</div>
+        <span style="font-size:11px; color:#4ade80; font-weight:700;">СТОИТ</span>
+      </div>`;
+    } else if (isOwned) {
+      block += `<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #23232e;">
+        <div><div style="font-size:12px; color:#aaa;">${item.name}</div>${subInfo}</div>
+        <button class="action-btn" style="flex:0 0 auto; padding:5px 10px; font-size:11px;" onclick="equipItem('${stateKey}', ${idx}, 0)">Вернуть</button>
+      </div>`;
+    } else {
+      const canBuy = STATE.cash >= item.price;
+      block += `<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #23232e;">
+        <div><div style="font-size:12px; font-weight:600; color:#fff;">${item.name}</div>${subInfo}</div>
+        <button class="action-btn ${canBuy ? "primary" : ""}" style="flex:0 0 auto; padding:6px 10px; font-size:11px; opacity:${canBuy ? 1 : 0.45};"
+          onclick="equipItem('${stateKey}', ${idx}, ${item.price})">${item.price.toLocaleString("ru-RU")} ₽</button>
+      </div>`;
+    }
+  });
+
+  block += `</div>`;
+  return block;
+}
+
+function makeActionRow(label, costText, fnCall, btnClass) {
+  return `<div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0;">
+    <span style="font-size:12px; color:#f8fafc;">${label}</span>
+    <button class="action-btn ${btnClass}" style="flex:0 0 auto; padding:6px 10px; font-size:11px;" onclick="${fnCall}">${costText}</button>
+  </div>`;
+}
+
+// Покупка или установка железа
+function equipItem(stateKey, idx, price) {
+  if (STATE.cash < price) return;
+  STATE.cash -= price;
+  STATE[stateKey] = idx;
+  if (stateKey === "subId") {
+    STATE.coilHealth = 100;
+    STATE.coilTemp = 25;
+  }
+  renderGarage();
+}
+
+// Функции ремонта
+function repairFuse() {
+  if (STATE.cash < 300) return;
+  STATE.cash -= 300;
+  STATE.fuseBlown = false;
+  renderGarage();
+}
+
+function repairCoil(cost) {
+  if (STATE.cash < cost) return;
+  STATE.cash -= cost;
+  STATE.coilHealth = 100;
+  STATE.coilTemp = 25;
+  renderGarage();
+}
+
+function repairMirror() {
+  if (STATE.cash < 400) return;
+  STATE.cash -= 400;
+  STATE.mirrorFallen = false;
+  STATE.mirrorAngle = 0;
+  renderGarage();
+}
+
+function repairGlass(cost) {
+  if (STATE.cash < cost) return;
+  STATE.cash -= cost;
+  STATE.cracks = [];
+  renderGarage();
+}

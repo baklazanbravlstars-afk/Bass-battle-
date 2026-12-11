@@ -4,6 +4,12 @@ window.onerror = function(msg, url, line) {
 
 const DB = {
   up: [
+    { id: "c", n: "Кузов", l: [
+      { t: "Универсал Wing", k: 1.0, res: 35, p: 0 },
+      { t: "Хэтчбек Зубило", k: 1.02, res: 42, p: 3500 },
+      { t: "Седан Приор", k: 1.035, res: 38, p: 8000 },
+      { t: "Броневик SPL", k: 1.06, res: 45, p: 18000 }
+    ]},
     { id: "s", n: "Сабвуфер", l: [
       { t: "Mystic 10", b: 121.0, w: 250, p: 0 },
       { t: "Uragan 12", b: 127.5, w: 650, p: 2500 },
@@ -27,19 +33,21 @@ const DB = {
     { n: "Серёга (Зубило 14)", l: "Двор", d: 124.5, r: 1000 },
     { n: "Димон (Приор)", l: "Двор", d: 128.5, r: 2000 },
     { n: "Илюха (Самурай II)", l: "Район", d: 135.5, r: 4500 },
-    { n: "Король SPL (Броневик)", l: "Профи", d: 143.5, r: 10000 }
+    { n: "Король SPL (Броневик)", l: "Профи", d: 143.5, r: 10000 },
+    { n: "Батя Автозвука", l: "Легенда", d: 151.0, r: 25000 }
   ],
+  cols: ["#e2e8f0", "#1e293b", "#ef4444", "#3b82f6", "#eab308"],
   bk: [
-    { t: "1. GAIN, CLIP и термокомпрессия", x: "Выше 75% летит CLIP — катушка греется и теряет до 3 дБ. На 105°C саб сгорит." },
-    { t: "2. Порт и ход дифа", x: "Ставь ПОРТ близко к частоте трека. Если трек сильно ниже порта — саб превысит ход и задымит." },
-    { t: "3. ГАЗ и просады", x: "Подгазовывай для вольтажа, но не держи в отсечке постоянно — мотор закипит и сбросит обороты." }
+    { t: "1. Кузов и резонанс", x: "Универсал давит низы (35 Гц), Хэтчбек — верха (42 Гц). Броневик даёт +6% к давлению." },
+    { t: "2. Открытая дверь", x: "Открытая дверь снимает 2 дБ пика, но мощно выдувает ветер и охлаждает саб быстрее." },
+    { t: "3. GAIN и CLIP", x: "Выше 75% летит CLIP — катушка греется и теряет дБ. На 105°C саб сгорит." }
   ]
 };
 
-let st = JSON.parse(localStorage.getItem("bb_ok_v2")) || { m: 1500, rec: 121.0, ri: 0, lv: { s: 0, a: 0, p: 0 } };
-const sv = () => localStorage.setItem("bb_ok_v2", JSON.stringify(st));
+let st = JSON.parse(localStorage.getItem("bb_ok_v3")) || { m: 1500, rec: 121.0, ri: 0, col: "#e2e8f0", lv: { c: 0, s: 0, a: 0, p: 0 } };
+const sv = () => localStorage.setItem("bb_ok_v3", JSON.stringify(st));
 
-let bat = false, tm = 15, pk = 0, cdb = 0, vt = 14.2, tp = 28, engT = 85, rpm = 850, gas = false, clp = false, bl = 0;
+let bat = false, tm = 15, pk = 0, cdb = 0, vt = 14.2, tp = 28, engT = 85, rpm = 850, gas = false, clp = false, bl = 0, doorOpen = false, curTrkFreq = 35;
 let ac, osc, sg, fLpf, fSub, an, fd, mp3, ms, cmp3 = false, bi;
 
 function initA() {
@@ -49,7 +57,10 @@ function initA() {
     fLpf = ac.createBiquadFilter(); fLpf.type = "lowpass"; fLpf.frequency.value = 80;
     an = ac.createAnalyser(); an.fftSize = 64;
     fd = new Uint8Array(an.frequencyBinCount);
-    fSub.connect(fLpf); fLpf.connect(an); an.connect(ac.destination);
+    const merger = ac.createChannelMerger(2);
+    fSub.connect(fLpf); fLpf.connect(an);
+    an.connect(merger, 0, 0); an.connect(merger, 0, 1);
+    merger.connect(ac.destination);
   }
   if (ac.state === "suspended") ac.resume();
 }
@@ -70,24 +81,32 @@ function startA() {
   initA(); stopA(); updFilters();
   const tr = document.getElementById("trk").value;
   const gn = document.getElementById("c-g").value / 100;
-  if (cmp3 && mp3) { mp3.volume = Math.min(1, gn); mp3.play().catch(() => {}); return; }
+  if (cmp3 && mp3) { mp3.volume = Math.min(1, gn); mp3.play().catch(() => {}); curTrkFreq = 36; return; }
   sg = ac.createGain(); sg.gain.value = gn / 2.2; sg.connect(fSub);
-  if (tr === "808") {
-    const sq = new Array(36, 32, 40, 30);
-    let i = 0;
-    const k = () => {
+
+  const patterns = {
+    memphis: { notes:, step: 340, drop: 26 },
+    wind: { notes:, step: 550, drop: 14 },
+    club: { notes:, step: 290, drop: 30 }
+  };
+
+  if (patterns[tr]) {
+    const pt = patterns[tr]; let i = 0;
+    const playNote = () => {
       if (!bat) return;
+      const f = pt.notes[i % pt.notes.length]; curTrkFreq = f;
       const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.setValueAtTime(sq[i % 4] + 24, t);
-      o.frequency.exponentialRampToValueAtTime(sq[i % 4], t + 0.08);
-      g.gain.setValueAtTime(document.getElementById("c-g").value / 200, t);
-      g.gain.exponentialRampToValueAtTime(0.01, t + 0.35);
-      o.connect(g); g.connect(fSub); o.start(t); o.stop(t + 0.36); i++;
+      o.type = "sine";
+      o.frequency.setValueAtTime(f + pt.drop, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.07);
+      const vol = document.getElementById("c-g").value / 180;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.01, t + (pt.step / 1000) * 0.92);
+      o.connect(g); g.connect(fSub); o.start(t); o.stop(t + (pt.step / 1000) * 0.95); i++;
     };
-    k(); bi = setInterval(k, 400);
+    playNote(); bi = setInterval(playNote, pt.step);
   } else {
-    osc = ac.createOscillator();
-    osc.frequency.value = Number(tr);
-    osc.connect(sg); osc.start();
+    curTrkFreq = Number(tr);
+    osc = ac.createOscillator(); osc.frequency.value = curTrkFreq; osc.connect(sg); osc.start();
   }
 }

@@ -1,4 +1,3 @@
-
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
@@ -12,29 +11,40 @@ function loop(now) {
   rpmEl.textContent = overheat ? "ПЕРЕГРЕВ " + Math.round(engT) + "°C!" : Math.round(rpm) + " об/мин";
   rpmEl.style.color = overheat ? "#ef4444" : "#fff";
 
-  const sub = DB.up[0].l[st.lv.s], amp = DB.up[1].l[st.lv.a], pwr = DB.up[2].l[st.lv.p];
+  const car = DB.up[0].l[st.lv.c || 0];
+  const sub = DB.up[1].l[st.lv.s || 0];
+  const amp = DB.up[2].l[st.lv.a || 0];
+  const pwr = DB.up[3].l[st.lv.p || 0];
+
   const gV = Number(document.getElementById("c-g").value), lpf = Number(document.getElementById("c-l").value);
   const subF = Number(document.getElementById("c-s").value), prt = Number(document.getElementById("c-p").value);
-  const tr = document.getElementById("trk").value, trF = (tr === "808" || tr === "c") ? 36 : Number(tr);
 
   if (bat) {
     tm -= dt; document.getElementById("tm").textContent = Math.max(0, tm).toFixed(1) + "с";
     if (an && fd) { an.getByteFrequencyData(fd); bl = Math.max(0.3, (fd[0] + fd[1] + fd[2]) / 765); } else bl = 0.85;
-    const diff = prt - trF;
+
+    const diff = prt - curTrkFreq;
+    const carBonus = 1 + Math.max(0, 1 - Math.abs(car.res - curTrkFreq) / 20) * 0.025;
     const pEf = Math.max(0.76, 1.06 - Math.abs(diff) / 60);
     const belowPort = diff > 4 ? (diff - 4) * 0.14 : 0;
     const boxRise = 1 + Math.max(0, 1 - Math.abs(diff) / 15) * 0.25;
     const thermLoss = tp > 55 ? 1 - ((tp - 55) / 50) * 0.035 : 1;
+    const doorMult = doorOpen ? 0.985 : 1.0;
+
     const gB = 0.72 + (gV / 285) + Math.sqrt(amp.m) / 14.5;
-    cdb = sub.b * gB * pEf * thermLoss * (lpf < 55 ? 0.86 : 1) * (subF > prt ? 0.82 : 1) * (0.94 + bl / 11);
+    cdb = sub.b * car.k * carBonus * doorMult * gB * pEf * thermLoss * (lpf < 55 ? 0.86 : 1) * (subF > prt ? 0.82 : 1) * (0.94 + bl / 11);
     if (cdb > pk) pk = cdb;
+
     const pDr = ((gV / 100) * (sub.w / 580) * amp.m) / boxRise;
     const gGn = (rpm / 1280) * pwr.c;
     const dr = Math.max(0, pDr - gGn) / pwr.v;
     vt += ((14.4 - dr * 2.3) - vt) / 10;
+
     clp = gV > 75 || vt < 12.0;
-    const heatRate = ((clp ? (gV - 60) / 2.6 : 0) + belowPort * 8) / amp.h;
-    tp = heatRate > 0 ? tp + heatRate * dt : Math.max(28, tp - 4.5 * dt);
+    const coolMult = doorOpen ? 1.6 : 1.0;
+    const heatRate = ((clp ? (gV - 60) / 2.6 : 0) + belowPort * 8) / (amp.h * coolMult);
+    tp = heatRate > 0 ? tp + heatRate * dt : Math.max(28, tp - 4.5 * coolMult * dt);
+
     if (vt < 11.0) end("p"); else if (tp >= 105) end("b"); else if (tm <= 0) end("t");
   } else {
     cdb = cdb / 1.15; vt += (14.2 - vt) / 10; tp = Math.max(28, tp - 0.15); clp = false; bl = 0;

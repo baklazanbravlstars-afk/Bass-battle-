@@ -264,9 +264,11 @@ ctx.fillStyle="#ff2a5f";ctx.beginPath();ctx.arc(cx+95+fl0.7,cy-48,14+Math.abs(fl
 ctx.fillStyle="#111";
 [cx-75,cx+75].forEach(wx=>{ctx.beginPath();ctx.arc(wx,cy,22,0,Math.PI2);ctx.fill();ctx.strokeStyle="#555";ctx.lineWidth=3;ctx.stroke();});
 // Звуковые волны от багажника
-if(bat){
-ctx.strokeStyle=rgba(255,42,95,${0.3+bl*0.5});ctx.lineWidth=2;
-for(let r=1;r<=3;r++){ctx.beginPath();ctx.arc(cx+105,cy-48,15+r*14+Math.abs(fl)*2,-0.8,0.8);ctx.stroke();}
+ctx.strokeStyle="rgba(255,42,95,0.6)";ctx.lineWidth=2;
+for(let r=1;r<=3;r++){ctx.beginPath();ctx.arc(cx+105,cy-48,15+r*14,-0.8,0.8);ctx.stroke();}
 }
 }
 ui();gar();bok();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

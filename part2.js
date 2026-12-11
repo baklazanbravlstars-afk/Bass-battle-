@@ -1,75 +1,79 @@
 // part2.js — 10 современных треков (808, Phonk, Trap, Memphis) + звуки поломок
 
+function parseArr(str) {
+  return str.trim().split(/\s+/).map(Number);
+}
+
 const TRACKS = [
   {
     name: "1. Night Drive Phonk (33 Гц)", bpm: 132, peakFreq: 33, synthType: "cowbell",
-    bass:,
-    slides:,
-    melody:,
-    hats:   [1,1,1,1, 1,1,2,1, 1,1,1,1, 1,2,2,1]
+    bass:   parseArr("33 0 33 0 0 33 0 33 36 0 33 0 29 0 33 0"),
+    slides: parseArr("0 0 0 0 0 0 0 1 0 0 0 0 1 0 0 0"),
+    melody: parseArr("523 0 622 523 0 466 523 0 622 0 784 622 523 0 466 0"),
+    hats:   parseArr("1 1 1 1 1 1 2 1 1 1 1 1 1 2 2 1")
   },
   {
     name: "2. Memphis Ghost 808 (29 Гц)", bpm: 140, peakFreq: 29, synthType: "bell",
-    bass:,
-    slides:,
-    melody:,
-    hats:   [1,0,1,1, 1,1,1,0, 1,0,1,2, 1,1,1,1]
+    bass:   parseArr("29 0 0 29 0 0 29 0 34 0 29 0 26 0 29 0"),
+    slides: parseArr("0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0"),
+    melody: parseArr("440 0 523 0 659 0 523 0 440 0 587 0 523 0 493 0"),
+    hats:   parseArr("1 0 1 1 1 1 1 0 1 0 1 2 1 1 1 1")
   },
   {
     name: "3. Low Bass Wind (26 Гц — Жесть)", bpm: 124, peakFreq: 26, synthType: "pad",
-    bass:,
-    slides:,
-    melody:,
-    hats:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,1,1,0]
+    bass:   parseArr("26 26 0 0 26 0 28 0 26 26 0 0 24 0 26 0"),
+    slides: parseArr("0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0"),
+    melody: parseArr("329 0 0 0 392 0 0 0 349 0 0 0 293 0 0 0"),
+    hats:   parseArr("1 0 1 0 1 0 1 0 1 0 1 0 1 1 1 0")
   },
   {
     name: "4. Street Trap Bounce (38 Гц)", bpm: 146, peakFreq: 38, synthType: "pluck",
-    bass:,
-    slides:,
-    melody:,
-    hats:   [1,1,2,1, 1,1,1,2, 1,1,2,1, 2,2,1,1]
+    bass:   parseArr("38 0 38 0 0 38 45 0 38 0 38 0 51 0 45 0"),
+    slides: parseArr("0 0 0 0 0 0 1 0 0 0 0 0 1 0 1 0"),
+    melody: parseArr("587 0 698 587 0 523 587 0 698 0 880 698 587 0 523 0"),
+    hats:   parseArr("1 1 2 1 1 1 1 2 1 1 2 1 2 2 1 1")
   },
   {
     name: "5. Drift King Cowbell (35 Гц)", bpm: 138, peakFreq: 35, synthType: "cowbell",
-    bass:,
-    slides:,
-    melody:,
-    hats:   [1,1,1,1, 2,1,1,1, 1,1,1,1, 1,2,2,2]
+    bass:   parseArr("35 0 35 35 0 35 0 39 35 0 31 0 35 0 41 0"),
+    slides: parseArr("0 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0"),
+    melody: parseArr("554 554 0 659 0 554 493 0 554 0 740 0 659 554 493 0"),
+    hats:   parseArr("1 1 1 1 2 1 1 1 1 1 1 1 1 2 2 2")
   },
   {
     name: "6. Deep Sub Destroyer (28 Гц)", bpm: 128, peakFreq: 28, synthType: "bell",
-    bass:,
-    slides:,
-    melody:,
-    hats:   [1,0,1,1, 1,0,1,1, 1,0,1,1, 1,2,1,0]
+    bass:   parseArr("28 0 0 0 28 0 31 0 28 0 0 0 25 0 28 0"),
+    slides: parseArr("0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0"),
+    melody: parseArr("415 0 493 0 622 0 493 0 392 0 466 0 587 0 466 0"),
+    hats:   parseArr("1 0 1 1 1 0 1 1 1 0 1 1 1 2 1 0")
   },
   {
     name: "7. Dark Drill Glides (36 Гц)", bpm: 142, peakFreq: 36, synthType: "pluck",
-    bass:,
-    slides:,
-    melody:,
-    hats:   [1,0,1,1, 0,1,1,0, 1,0,1,2, 0,1,2,1]
+    bass:   parseArr("36 0 0 36 0 0 43 54 36 0 0 36 0 48 43 0"),
+    slides: parseArr("0 0 0 0 0 0 1 1 0 0 0 0 0 1 1 0"),
+    melody: parseArr("523 0 0 587 0 0 622 0 523 0 0 466 0 0 392 0"),
+    hats:   parseArr("1 0 1 1 0 1 1 0 1 0 1 2 0 1 2 1")
   },
   {
     name: "8. Slowed & Reverb 808 (30 Гц)", bpm: 112, peakFreq: 30, synthType: "pad",
-    bass:,
-    slides:,
-    melody:,
-    hats:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,2,0]
+    bass:   parseArr("30 0 0 0 30 0 0 0 34 0 0 0 27 0 30 0"),
+    slides: parseArr("0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0"),
+    melody: parseArr("392 0 0 0 466 0 0 0 440 0 0 0 349 0 0 0"),
+    hats:   parseArr("1 0 1 0 1 0 1 0 1 0 1 0 1 0 2 0")
   },
   {
     name: "9. Club Punch Bass (44 Гц)", bpm: 135, peakFreq: 44, synthType: "cowbell",
-    bass:,
-    slides:,
-    melody:,
-    hats:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,2,1,2]
+    bass:   parseArr("44 0 44 0 44 0 49 0 44 0 44 0 52 0 49 0"),
+    slides: parseArr("0 0 0 0 0 0 1 0 0 0 0 0 1 0 1 0"),
+    melody: parseArr("659 0 784 0 659 0 587 0 659 0 880 0 784 0 659 0"),
+    hats:   parseArr("1 1 1 1 1 1 1 1 1 1 1 1 1 2 1 2")
   },
   {
     name: "10. Sine Sweep 25->50 Гц (Замер)", bpm: 120, peakFreq: 35, synthType: "none",
-    bass:,
-    slides:,
-    melody:,
-    hats:   [0,0,0,0,  0,0,0,0,  0,0,0,0,  0,0,0,0]
+    bass:   parseArr("25 27 29 31 33 35 37 39 41 43 45 47 49 50 40 30"),
+    slides: parseArr("1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1"),
+    melody: parseArr("0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"),
+    hats:   parseArr("0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0")
   }
 ];
 
@@ -287,16 +291,15 @@ function playHat(time, len) {
 function playRattle(time, dur, level) {
   const src = AUDIO.ctx.createBufferSource();
   src.buffer = AUDIO.noiseBuffer;
-  const filt = AUDIO.ctx.createBiquadFilter();
-  filt.type = "bandpass";
-  filt.frequency.value = 260 + Math.random() * 140;
-  filt.Q.value = 5;
-  const gain = AUDIO.ctx.createGain();
-  gain.gain.setValueAtTime(level, time);
-  gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.8);
-
-  src.connect(filt);
-  filt.connect(gain);
+const filt = AUDIO.ctx.createBiquadFilter();
+filt.type = "bandpass";
+filt.frequency.value = 260 + Math.random() * 140;
+filt.Q.value = 5;
+const gain = AUDIO.ctx.createGain();
+gain.gain.setValueAtTime(level, time);
+gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.8);
+src.connect(filt);
+filt.connect(gain);
 gain.connect(AUDIO.ctx.destination);
 src.start(time);
 src.stop(time + dur * 0.85);

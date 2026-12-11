@@ -401,14 +401,9 @@ const p = GFX.smokeParticles[i];
 p.x += p.vx * dt;
 p.y += p.vy * dt;
 p.r += dt * 12;
-p.alpha -= dt * 0.32;
-if (p.alpha <= 0) {
-GFX.smokeParticles.splice(i, 1);
-continue;
-}
-ctx.fillStyle = rgba(210, 215, 225, ${p.alpha});
-ctx.beginPath();
-ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-ctx.fill();
-}
+    ctx.fillStyle = "rgba(210, 215, 225, " + p.alpha + ")";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }

@@ -69,7 +69,8 @@ function startA() {
   if (cmp3 && mp3) { mp3.volume = Math.min(1, gn); mp3.play().catch(() => {}); return; }
   sg = ac.createGain(); sg.gain.value = gn / 2.2; sg.connect(fSub);
   if (tr === "808") {
-    const sq =; let i = 0;
+    const sq =;
+    let i = 0;
     const k = () => {
       if (!bat) return;
       const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();

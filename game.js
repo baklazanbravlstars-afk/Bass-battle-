@@ -309,4 +309,35 @@ document.getElementById("btn-start-battle").addEventListener("click", () => {
   startSound();
 });
 
-document.getElementById("btn-close-modal").addEventListener("click", () => {
+document.getElementById("btn-close-modal").addEventListener("click", () => {const gV = Number(document.getElementById("ctrl-gain").value), lpf = Number(document.getElementById("ctrl-lpf").value);
+const subF = Number(document.getElementById("ctrl-sub").value), port = Number(document.getElementById("ctrl-port").value);
+const tr = document.getElementById("track-select").value, trF = (tr === "808" || tr === "custom") ? 36 : Number(tr);
+if (battling) {
+timer -= dt; document.getElementById("battle-timer").textContent = Math.max(0, timer).toFixed(1) + "с";
+if (analyser && fData) { analyser.getByteFrequencyData(fData); bassLvl = Math.max(0.35, (fData[0]+fData[1]+fData[2])/765); }
+else bassLvl = 0.85;
+const pEff = Math.max(0.75, 1.05 - Math.abs(port - trF) * 0.015);
+curDb = (sub.baseDb + vib.dbBonus) * (0.72 + (gV / 100) * 0.34 * Math.sqrt(amp.powerMult)) * pEff * (lpf < 55 ? 0.85 : 1) * (subF > port ? 0.82 : 1) * (0.94 + bassLvl * 0.08);
+if (curDb > peakDb) peakDb = curDb;
+const drain = Math.max(0, (gV / 100) * (sub.maxPower / 600) * amp.powerMult - (rpm / 1000) * 0.75 * pwr.chargeSpeed) / pwr.voltDropResist;
+volt += ((14.3 - drain * 2.2) - volt) * dt * 3;
+clip = gV > 76 || volt < 12.1;
+temp = clip ? temp + ((gV - 65) * 0.35 / amp.heatResist) * dt : Math.max(28, temp - 4 * dt);
+if (volt < 11.0) endBattle("protect");
+else if (temp >= 105) endBattle("burn");
+else if (timer <= 0) endBattle("time");
+} else {
+curDb += (0 - curDb) * dt * 8; volt += (14.2 - volt) * dt * 4; temp = Math.max(28, temp - 6 * dt); clip = false; bassLvl = 0;
+document.getElementById("battle-timer").textContent = "ГОТОВ";
+}
+document.getElementById("live-db").textContent = curDb.toFixed(1);
+const vEl = document.getElementById("live-volt"); vEl.textContent = ⚡ ${volt.toFixed(1)} В; vEl.className = volt < 11.8 ? "volt-low" : "volt-ok";
+const tEl = document.getElementById("live-temp"); tEl.textContent = 🌡 ${Math.round(temp)}°C; tEl.className = temp > 75 ? "temp-hot" : "temp-ok";
+document.getElementById("live-clip").className = clip ? "clip-on" : "clip-off";
+const flex = battling ? Math.pow(gV / 100, 1.5) * (0.5 + bassLvl) : 0;
+cone.position.z = -1.89 - Math.sin(el * 55) * 0.06 * flex;
+cabin.position.y = 1.05 + Math.sin(el * 70) * 0.015 * flex;
+camera.position.x = Math.sin(el * 0.35) * 4.5; camera.position.z = Math.cos(el * 0.35) * 4.5; camera.lookAt(0, 0.75, 0);
+renderer.render(scene, camera);
+}
+updateUI(); renderGarage(); renderBook(); loop();

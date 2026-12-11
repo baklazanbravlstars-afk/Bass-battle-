@@ -36,7 +36,7 @@ const DB = {
     { n: "Король SPL (Броневик)", l: "Профи", d: 143.5, r: 10000 },
     { n: "Батя Автозвука", l: "Легенда", d: 151.0, r: 25000 }
   ],
-  cols: ["#e2e8f0", "#1e293b", "#ef4444", "#3b82f6", "#eab308"],
+  cols: new Array("#e2e8f0", "#1e293b", "#ef4444", "#3b82f6", "#eab308"),
   bk: [
     { t: "1. Кузов и резонанс", x: "Универсал давит низы (35 Гц), Хэтчбек — верха (42 Гц). Броневик даёт +6% к давлению." },
     { t: "2. Открытая дверь", x: "Открытая дверь снимает 2 дБ пика, но мощно выдувает ветер и охлаждает саб быстрее." },
@@ -85,9 +85,9 @@ function startA() {
   sg = ac.createGain(); sg.gain.value = gn / 2.2; sg.connect(fSub);
 
   const patterns = {
-    memphis: { notes:, step: 340, drop: 26 },
-    wind: { notes:, step: 550, drop: 14 },
-    club: { notes:, step: 290, drop: 30 }
+    memphis: { notes: new Array(36, 36, 31, 38, 33, 30), step: 340, drop: 26 },
+    wind: { notes: new Array(31, 29, 27, 32), step: 550, drop: 14 },
+    club: { notes: new Array(42, 42, 36, 44, 38, 35), step: 290, drop: 30 }
   };
 
   if (patterns[tr]) {
